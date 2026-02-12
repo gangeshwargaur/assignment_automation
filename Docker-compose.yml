@@ -1,0 +1,29 @@
+version: "3.8"
+
+services:
+  # Selenium Standalone Chrome Node
+  selenium-chrome:
+    image: selenium/standalone-chrome:latest
+    ports:
+      - "4444:4444"
+      - "7900:7900" # VNC port to watch tests (optional)
+    shm_size: 2gb
+    networks:
+      - test-network
+
+  # Your Python Test Runner
+  test-runner:
+    build: .
+    depends_on:
+      - selenium-chrome
+    environment:
+      - SELENIUM_REMOTE_URL=http://selenium-chrome:4444/wd/hub
+      - BROWSER=remote
+    volumes:
+      - ./reports:/app/reports
+    networks:
+      - test-network
+
+networks:
+  test-network:
+    driver: bridge
